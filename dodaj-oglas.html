@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dodaj oglas | Croatia-Rent.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #505A78; --navy-dark: #3a4259;
+    --sky: #70B4EC; --sky-light: #89C2EF;
+    --mint: #A7E8B6; --lavender: #D0C8FF; --lav-light: #E5E1FF;
+    --yellow: #FFE8A0; --yellow-light: #FFF1C7;
+    --white: #FFFFFF; --off-white: #F8FAFF;
+    --text-main: #2D3450; --text-sub: #6B7299;
+    --radius-sm: 12px; --radius-md: 20px; --radius-lg: 32px;
+    --shadow-sm: 0 2px 12px rgba(80,90,120,.08);
+    --shadow-md: 0 8px 32px rgba(80,90,120,.14);
+    --border: #e8eaf0;
+    --accent: #505A78;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Sora', sans-serif; color: var(--text-main); background: var(--off-white); overflow-x: hidden; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; backdrop-filter: blur(20px); background: rgba(255,255,255,.82); border-bottom: 1px solid rgba(255,255,255,.6); padding: 0 5vw; height: 70px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 20px rgba(80,90,120,.07); }
+  .nav-logo { display: flex; align-items: center; text-decoration: none; }
+  .nav-logo-img { height: 38px; width: auto; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .lang-switcher { display: flex; gap: 4px; align-items: center; }
+  .lang-btn { padding: 5px 11px; border-radius: 8px; font-size: .75rem; font-weight: 700; border: 1.5px solid transparent; cursor: pointer; transition: all .2s; background: transparent; color: var(--text-sub); font-family: 'Sora', sans-serif; }
+  .lang-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .lang-btn:hover:not(.active) { border-color: var(--sky); color: var(--sky); }
+  .nav-cta { padding: 9px 20px; border-radius: var(--radius-sm); font-size: .85rem; font-weight: 700; background: var(--navy); color: white; border: none; cursor: pointer; transition: all .2s; text-decoration: none; }
+  .nav-cta:hover { background: var(--navy-dark); transform: translateY(-1px); }
+  .nav-cats { display: flex; align-items: center; gap: 4px; }
+  .nav-cat-link { display: flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 10px; text-decoration: none; color: var(--text-sub); font-size: .78rem; font-weight: 600; transition: all .18s; white-space: nowrap; }
+  .nav-cat-link:hover { background: var(--off-white); color: var(--text-main); }
+  .nav-cat-link .nci { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .nav-cat-link .nci img { width: 13px; height: 13px; object-fit: contain; filter: brightness(0) invert(1); }
+  .nav-hamburger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; border: 1.5px solid rgba(80,90,120,.18); background: transparent; align-items: center; transition: all .2s; padding: 0; }
+  .nav-hamburger span { display: block; width: 18px; height: 2px; background: var(--navy); border-radius: 2px; transition: all .25s; }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-mobile-menu { display: none; position: fixed; top: 70px; left: 0; right: 0; z-index: 99; background: white; border-top: 1px solid rgba(80,90,120,.08); box-shadow: 0 12px 40px rgba(80,90,120,.15); padding: 16px 5vw 24px; max-height: calc(100vh - 70px); overflow-y: auto; animation: slideDown .22s ease; }
+  .nav-mobile-menu.open { display: block; }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+  .mob-menu-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .mob-cat-link { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); text-decoration: none; color: var(--text-main); border: 1.5px solid rgba(80,90,120,.08); background: var(--off-white); transition: all .18s; }
+  .mob-cat-link:hover { background: rgba(80,90,120,.06); border-color: var(--navy); }
+  .mob-cat-ico { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mob-cat-ico img { width: 18px; height: 18px; object-fit: contain; filter: brightness(0) invert(1); }
+  .mob-cat-name { font-size: .84rem; font-weight: 700; }
+  .mob-menu-divider { height: 1px; background: rgba(80,90,120,.08); margin: 12px 0; }
+  .mob-menu-langs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mob-menu-cta { display: block; width: 100%; padding: 13px; border-radius: var(--radius-sm); font-family: 'Sora',sans-serif; font-size: .9rem; font-weight: 700; text-align: center; background: var(--navy); color: white; border: none; cursor: pointer; text-decoration: none; transition: background .2s; }
+  .mob-menu-cta:hover { background: var(--navy-dark); }
+  @media (max-width: 900px) { .nav-cats { display: none; } .nav-right { display: none; } .nav-hamburger { display: flex; } }
+
+  /* ── PAGE HEADER ── */
+  .page-header { background: linear-gradient(145deg, #6678AA, #505A78); padding: 100px 5vw 48px; position: relative; overflow: hidden; }
+  .page-header::before { content: ''; position: absolute; top: -60px; right: -60px; width: 400px; height: 400px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .page-header::after { content: ''; position: absolute; bottom: -40px; left: 10%; width: 250px; height: 250px; border-radius: 50%; background: rgba(255,255,255,.05); }
+  .page-header-inner { max-width: 780px; margin: 0 auto; position: relative; z-index: 1; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .breadcrumb a { font-size: .8rem; color: rgba(255,255,255,.7); text-decoration: none; }
+  .breadcrumb a:hover { color: white; }
+  .breadcrumb span { font-size: .8rem; color: rgba(255,255,255,.5); }
+  .page-header h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; color: white; margin-bottom: 10px; }
+  .page-header p { font-size: .97rem; color: rgba(255,255,255,.8); }
+  .steps-bar { display: flex; align-items: center; gap: 0; margin-top: 32px; }
+  .step-item { display: flex; align-items: center; gap: 10px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 800; flex-shrink: 0; }
+  .step-num.done { background: rgba(255,255,255,.9); color: var(--navy); }
+  .step-num.active { background: white; color: var(--navy); box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
+  .step-num.todo { background: rgba(255,255,255,.2); color: rgba(255,255,255,.7); }
+  .step-label { font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.9); }
+  .step-label.todo { color: rgba(255,255,255,.5); }
+  .step-connector { flex: 1; height: 2px; background: rgba(255,255,255,.2); margin: 0 10px; min-width: 24px; }
+  .step-connector.done { background: rgba(255,255,255,.7); }
+
+  /* ── FORM LAYOUT ── */
+  .form-wrap { max-width: 780px; margin: 0 auto; padding: 40px 5vw 100px; }
+  .form-section { background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid rgba(80,90,120,.06); padding: 28px 32px; margin-bottom: 20px; }
+  .form-section-title { font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+  .form-section-title .sec-num { width: 26px; height: 26px; border-radius: 8px; background: var(--navy); color: white; font-size: .72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .form-section-sub { font-size: .82rem; color: var(--text-sub); margin-bottom: 24px; margin-left: 36px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .form-grid.thirds { grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: .78rem; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .05em; }
+  .field label .req { color: #e05555; margin-left: 2px; }
+  .field input, .field select, .field textarea { padding: 11px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: 'Sora', sans-serif; font-size: .88rem; color: var(--text-main); background: var(--off-white); outline: none; transition: border-color .2s, box-shadow .2s; width: 100%; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(80,90,120,.08); background: white; }
+  .field input::placeholder, .field textarea::placeholder { color: #b0b5c8; }
+  .field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7299' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  .field textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+  .field-hint { font-size: .72rem; color: var(--text-sub); }
+  .char-count { font-size: .72rem; color: var(--text-sub); text-align: right; }
+
+  /* Category picker */
+  .cat-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cat-pick-btn { padding: 14px 10px; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--off-white); cursor: pointer; text-align: center; transition: all .18s; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: 'Sora',sans-serif; }
+  .cat-pick-btn:hover { border-color: var(--navy); background: rgba(80,90,120,.04); }
+  .cat-pick-btn.selected { border-color: var(--navy); background: rgba(80,90,120,.07); }
+  .cat-pick-btn .cp-ico { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .cat-pick-btn .cp-ico img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
+  .cat-pick-btn .cp-name { font-size: .78rem; font-weight: 700; color: var(--text-main); }
+
+  /* Upload zone */
+  .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius-md); padding: 36px 24px; text-align: center; cursor: pointer; transition: all .2s; background: var(--off-white); }
+  .upload-zone:hover { border-color: var(--navy); background: rgba(80,90,120,.03); }
+  .upload-zone svg { margin-bottom: 12px; opacity: .4; }
+  .upload-zone p { font-size: .88rem; color: var(--text-sub); line-height: 1.6; }
+  .upload-zone strong { color: var(--navy); cursor: pointer; }
+  .upload-zone .upload-hint { font-size: .75rem; color: #b0b5c8; margin-top: 6px; }
+  .upload-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .upload-thumb { aspect-ratio: 1; border-radius: 10px; background: linear-gradient(135deg, #e8eaf0, #d4d8e8); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; opacity: .5; border: 1.5px solid var(--border); }
+  .upload-thumb-main::after { content: 'Naslovna'; position: absolute; bottom: 0; left: 0; right: 0; background: rgba(80,90,120,.7); color: white; font-size: .6rem; font-weight: 700; text-align: center; padding: 3px; }
+
+  /* Price toggle */
+  .price-type { display: flex; gap: 8px; margin-bottom: 16px; }
+  .price-type-btn { padding: 8px 16px; border-radius: 100px; font-size: .78rem; font-weight: 600; border: 1.5px solid var(--border); background: var(--off-white); cursor: pointer; transition: all .18s; font-family: 'Sora',sans-serif; color: var(--text-sub); }
+  .price-type-btn.active { border-color: var(--navy); background: var(--navy); color: white; }
+
+  /* Amenities */
+  .amenities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .am-pill { padding: 10px 12px; border-radius: 9px; font-size: .78rem; font-weight: 600; background: var(--off-white); border: 1.5px solid var(--border); cursor: pointer; transition: all .18s; color: var(--text-sub); display: flex; align-items: center; gap: 8px; font-family: 'Sora',sans-serif; }
+  .am-pill svg { flex-shrink: 0; opacity: .5; }
+  .am-pill:hover, .am-pill.on { background: rgba(80,90,120,.07); border-color: var(--navy); color: var(--navy); }
+  .am-pill.on svg { opacity: 1; }
+
+  /* Info box */
+  .info-box { background: rgba(112,180,236,.1); border: 1.5px solid rgba(112,180,236,.3); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; }
+  .info-box svg { flex-shrink: 0; margin-top: 1px; color: var(--sky); }
+  .info-box p { font-size: .82rem; color: var(--text-sub); line-height: 1.6; }
+  .info-box strong { color: var(--text-main); }
+
+  /* Pricing plans */
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .plan-card { border: 2px solid var(--border); border-radius: var(--radius-md); padding: 20px; cursor: pointer; transition: all .2s; position: relative; background: white; }
+  .plan-card:hover { border-color: var(--navy); }
+  .plan-card.selected { border-color: var(--navy); background: rgba(80,90,120,.04); }
+  .plan-card.featured { border-color: var(--navy); }
+  .plan-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--navy); color: white; font-size: .62rem; font-weight: 800; padding: 3px 10px; border-radius: 100px; white-space: nowrap; }
+  .plan-name { font-size: .88rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+  .plan-price { font-size: 1.4rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+  .plan-price span { font-size: .75rem; font-weight: 400; color: var(--text-sub); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .plan-features li { font-size: .76rem; color: var(--text-sub); display: flex; align-items: center; gap: 7px; }
+  .plan-features li::before { content: '✓'; color: #4aaf58; font-weight: 800; font-size: .8rem; }
+  .plan-features li.off { color: #c0c5d8; }
+  .plan-features li.off::before { content: '—'; color: #c0c5d8; }
+  .plan-radio { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); background: white; transition: all .2s; }
+  .plan-card.selected .plan-radio { border-color: var(--navy); background: var(--navy); box-shadow: inset 0 0 0 3px white; }
+
+  /* Submit bar */
+  .submit-bar { position: sticky; bottom: 0; background: white; border-top: 1px solid var(--border); padding: 16px 5vw; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 -4px 20px rgba(80,90,120,.1); z-index: 80; }
+  .submit-bar-info { font-size: .82rem; color: var(--text-sub); }
+  .submit-bar-info strong { color: var(--text-main); }
+  .submit-bar-btns { display: flex; gap: 10px; }
+  .btn-back { padding: 11px 20px; border-radius: var(--radius-sm); font-family: 'Sora',sans-serif; font-size: .88rem; font-weight: 600; border: 1.5px solid var(--border); background: white; color: var(--text-sub); cursor: pointer; transition: all .2s; }
+  .btn-back:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-next { padding: 11px 24px; border-radius: var(--radius-sm); font-family: 'Sora',sans-serif; font-size: .88rem; font-weight: 700; background: var(--navy); color: white; border: none; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 8px; }
+  .btn-next:hover { background: var(--navy-dark); transform: translateY(-1px); }
+
+  footer { background: var(--navy-dark); color: rgba(255,255,255,.8); padding: 60px 5vw 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; max-width: 1100px; margin: 0 auto 48px; }
+  .footer-brand p { margin-top: 14px; font-size: .875rem; line-height: 1.7; color: rgba(255,255,255,.55); }
+  .footer-col h4 { font-size: .875rem; font-weight: 700; color: white; margin-bottom: 16px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 8px; }
+  .footer-col ul li a { font-size: .825rem; color: rgba(255,255,255,.55); text-decoration: none; transition: color .2s; display: flex; align-items: center; gap: 8px; }
+  .footer-col ul li a:hover { color: var(--sky-light); }
+  .footer-cat-ico { width: 18px; height: 18px; object-fit: contain; filter: brightness(0) invert(1); opacity: .6; flex-shrink: 0; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px; max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-bottom p { font-size: .8rem; color: rgba(255,255,255,.35); }
+  .footer-langs { display: flex; gap: 8px; }
+  .footer-flag { width: 36px; height: 26px; border-radius: 4px; overflow: hidden; cursor: pointer; border: 2px solid rgba(255,255,255,.15); }
+  .footer-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  @media (max-width: 700px) {
+    .form-section { padding: 20px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid.thirds { grid-template-columns: 1fr 1fr; }
+    .cat-picker { grid-template-columns: repeat(2, 1fr); }
+    .plans-grid { grid-template-columns: 1fr; }
+    .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+    .upload-preview { grid-template-columns: repeat(3, 1fr); }
+    .steps-bar .step-label { display: none; }
+    .submit-bar { flex-direction: column; align-items: stretch; }
+    .submit-bar-btns { justify-content: flex-end; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+  @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html"><img src="logo-h.svg" alt="Croatia-Rent.com" class="nav-logo-img"></a>
+  <div class="nav-cats">
+    <a href="smjestaj.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#5FB8E8,#3a9dd4)"><img src="ico-smjestaj.svg" alt=""></div>Smještaj</a>
+    <a href="vozila.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#6DC87A,#4aaf58)"><img src="ico-vozila.svg" alt=""></div>Vozila</a>
+    <a href="plovila.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#42C4C4,#2aa8a8)"><img src="ico-plovila.svg" alt=""></div>Plovila</a>
+    <a href="zabava.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#F5B731,#e09f10)"><img src="ico-zabava.svg" alt=""></div>Zabava</a>
+    <a href="sport.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#E86060,#cc3f3f)"><img src="ico-sport.svg" alt=""></div>Sport</a>
+    <a href="usluge.html" class="nav-cat-link"><div class="nci" style="background:linear-gradient(145deg,#9B87E8,#7860cc)"><img src="ico-usluge.svg" alt=""></div>Usluge</a>
+  </div>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active">HR</button><button class="lang-btn">EN</button><button class="lang-btn">DE</button><button class="lang-btn">IT</button>
+    </div>
+    <a class="nav-cta" href="dodaj-oglas.html" style="background:linear-gradient(135deg,#6678AA,#505A78)">+ Dodaj oglas</a>
+  </div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-mobile-menu" id="navMobileMenu">
+  <div class="mob-menu-cats">
+    <a href="smjestaj.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#5FB8E8,#3a9dd4)"><img src="ico-smjestaj.svg" alt=""></div><span class="mob-cat-name">Smještaj</span></a>
+    <a href="vozila.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#6DC87A,#4aaf58)"><img src="ico-vozila.svg" alt=""></div><span class="mob-cat-name">Vozila</span></a>
+    <a href="plovila.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#42C4C4,#2aa8a8)"><img src="ico-plovila.svg" alt=""></div><span class="mob-cat-name">Plovila</span></a>
+    <a href="zabava.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#F5B731,#e09f10)"><img src="ico-zabava.svg" alt=""></div><span class="mob-cat-name">Zabava</span></a>
+    <a href="sport.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#E86060,#cc3f3f)"><img src="ico-sport.svg" alt=""></div><span class="mob-cat-name">Sport</span></a>
+    <a href="usluge.html" class="mob-cat-link" onclick="closeMobileMenu()"><div class="mob-cat-ico" style="background:linear-gradient(145deg,#9B87E8,#7860cc)"><img src="ico-usluge.svg" alt=""></div><span class="mob-cat-name">Usluge</span></a>
+  </div>
+  <div class="mob-menu-divider"></div>
+  <div class="mob-menu-langs"><button class="lang-btn active">HR</button><button class="lang-btn">EN</button><button class="lang-btn">DE</button><button class="lang-btn">IT</button></div>
+  <div class="mob-menu-divider"></div>
+  <a class="mob-menu-cta" href="dodaj-oglas.html" onclick="closeMobileMenu()">+ Dodaj oglas</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Početna</a><span>›</span><span style="color:rgba(255,255,255,.8)">Dodaj oglas</span></div>
+    <h1>Objavi oglas besplatno</h1>
+    <p>Spoji se direktno s tisućama gostiju koji traže upravo ono što nudiš — bez provizije.</p>
+    <div class="steps-bar">
+      <div class="step-item"><div class="step-num active">1</div><span class="step-label">Osnovno</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num todo">2</div><span class="step-label todo">Detalji</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num todo">3</div><span class="step-label todo">Fotografije</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num todo">4</div><span class="step-label todo">Cijena</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-num todo">5</div><span class="step-label todo">Objava</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- SECTION 1: KATEGORIJA -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">1</span> Odaberi kategoriju</div>
+    <div class="form-section-sub">U kojoj kategoriji oglašavaš?</div>
+    <div class="cat-picker" id="catPicker">
+      <button class="cat-pick-btn selected" data-cat="smjestaj" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#5FB8E8,#3a9dd4)"><img src="ico-smjestaj.svg" alt=""></div>
+        <span class="cp-name">Smještaj</span>
+      </button>
+      <button class="cat-pick-btn" data-cat="vozila" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#6DC87A,#4aaf58)"><img src="ico-vozila.svg" alt=""></div>
+        <span class="cp-name">Vozila</span>
+      </button>
+      <button class="cat-pick-btn" data-cat="plovila" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#42C4C4,#2aa8a8)"><img src="ico-plovila.svg" alt=""></div>
+        <span class="cp-name">Plovila</span>
+      </button>
+      <button class="cat-pick-btn" data-cat="zabava" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#F5B731,#e09f10)"><img src="ico-zabava.svg" alt=""></div>
+        <span class="cp-name">Zabava</span>
+      </button>
+      <button class="cat-pick-btn" data-cat="sport" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#E86060,#cc3f3f)"><img src="ico-sport.svg" alt=""></div>
+        <span class="cp-name">Sport</span>
+      </button>
+      <button class="cat-pick-btn" data-cat="usluge" onclick="pickCat(this)">
+        <div class="cp-ico" style="background:linear-gradient(145deg,#9B87E8,#7860cc)"><img src="ico-usluge.svg" alt=""></div>
+        <span class="cp-name">Usluge</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: OSNOVNI PODACI -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">2</span> Osnovni podaci</div>
+    <div class="form-section-sub">Naziv i opis koji će vidjeti potencijalni gosti</div>
+    <div class="form-grid full" style="gap:16px">
+      <div class="field full">
+        <label>Naziv oglasa <span class="req">*</span></label>
+        <input type="text" placeholder="npr. Prekrasna vila s bazenom i pogledom na more — Rovinj" maxlength="80" id="titleInput" oninput="updateChar(this,'titleCount',80)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="field-hint">Budi specifičan — dobri naslovi imaju 3× više upita</span>
+          <span class="char-count" id="titleCount">0/80</span>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Opis <span class="req">*</span></label>
+        <textarea placeholder="Opiši što nudiš, što je posebno, što je uključeno u cijenu, pravila rezervacije..." maxlength="1200" id="descInput" oninput="updateChar(this,'descCount',1200)"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="field-hint">Minimalno 80 znakova. Što više detalja, to više upita.</span>
+          <span class="char-count" id="descCount">0/1200</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: LOKACIJA -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">3</span> Lokacija</div>
+    <div class="form-section-sub">Gdje se nalazi tvoj oglas?</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Regija <span class="req">*</span></label>
+        <select>
+          <option value="">— Odaberi regiju —</option>
+          <option>Istra</option>
+          <option>Kvarner i Primorje</option>
+          <option>Dalmacija — Šibenik i okolica</option>
+          <option>Dalmacija — Split i okolica</option>
+          <option>Dalmacija — Dubrovnik i okolica</option>
+          <option>Zagreb i okolica</option>
+          <option>Slavonija</option>
+          <option>Gorski Kotar i Lika</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Grad / Mjesto <span class="req">*</span></label>
+        <input type="text" placeholder="npr. Rovinj">
+      </div>
+      <div class="field full">
+        <label>Adresa (nije javno prikazana)</label>
+        <input type="text" placeholder="Ulica i broj — koristimo samo za kartu">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: FOTOGRAFIJE -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">4</span> Fotografije</div>
+    <div class="form-section-sub">Prva slika postaje naslovna. Preporučamo min. 5 fotografija.</div>
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p>Povuci i ispusti fotografije ovdje ili <strong>odaberi s uređaja</strong></p>
+      <p class="upload-hint">JPG, PNG ili WEBP · Maks. 10MB po slici · Do 20 fotografija</p>
+      <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+    </div>
+    <div class="upload-preview" id="uploadPreview">
+      <div class="upload-thumb upload-thumb-main">📷</div>
+      <div class="upload-thumb">📷</div>
+      <div class="upload-thumb">📷</div>
+      <div class="upload-thumb">📷</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: CIJENA -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">5</span> Cijena i dostupnost</div>
+    <div class="form-section-sub">Koliko naplaćuješ i na koji period?</div>
+    <div class="price-type" id="priceType">
+      <button class="price-type-btn active" onclick="setPriceType(this,'noć')">Po noći</button>
+      <button class="price-type-btn" onclick="setPriceType(this,'dan')">Po danu</button>
+      <button class="price-type-btn" onclick="setPriceType(this,'tjedan')">Po tjednu</button>
+      <button class="price-type-btn" onclick="setPriceType(this,'sat')">Po satu</button>
+      <button class="price-type-btn" onclick="setPriceType(this,'osoba')">Po osobi</button>
+    </div>
+    <div class="form-grid thirds">
+      <div class="field">
+        <label>Cijena <span class="req">*</span></label>
+        <input type="number" placeholder="0" min="0" id="priceInput">
+      </div>
+      <div class="field">
+        <label>Valuta</label>
+        <select><option>EUR (€)</option><option>USD ($)</option><option>HRK</option></select>
+      </div>
+      <div class="field">
+        <label>Min. trajanje najma</label>
+        <select>
+          <option>Bez minimuma</option>
+          <option>1 noć / dan</option>
+          <option>2 noći / dana</option>
+          <option>3 noći / dana</option>
+          <option>1 tjedan</option>
+          <option>2 tjedna</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-top:16px">
+      <div class="field">
+        <label>Dostupno od</label>
+        <input type="date">
+      </div>
+      <div class="field">
+        <label>Dostupno do</label>
+        <input type="date">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: SADRŽAJI -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">6</span> Sadržaji i oprema</div>
+    <div class="form-section-sub">Označi što je uključeno u cijenu</div>
+    <div class="amenities-grid">
+      <button class="am-pill on" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>Wi-Fi</button>
+      <button class="am-pill on" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>Klima uređaj</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Parking</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>Blizu mora</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Kućni ljubimci</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Kuhinja</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Osigurano</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Besplatno otkazivanje</button>
+      <button class="am-pill" onclick="this.classList.toggle('on')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Fleksibilno</button>
+    </div>
+  </div>
+
+  <!-- SECTION 7: KONTAKT -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">7</span> Kontakt podaci</div>
+    <div class="form-section-sub">Kako te gosti mogu kontaktirati? (nije javno prikazano)</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Ime i prezime <span class="req">*</span></label>
+        <input type="text" placeholder="Marko Horvat">
+      </div>
+      <div class="field">
+        <label>Mobitel / WhatsApp <span class="req">*</span></label>
+        <input type="tel" placeholder="+385 91 234 5678">
+      </div>
+      <div class="field">
+        <label>E-mail <span class="req">*</span></label>
+        <input type="email" placeholder="marko@gmail.com">
+      </div>
+      <div class="field">
+        <label>Jezik komunikacije</label>
+        <select>
+          <option>Hrvatski</option>
+          <option>Engleski</option>
+          <option>Njemački</option>
+          <option>Talijanski</option>
+          <option>Više jezika</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: PAKET -->
+  <div class="form-section">
+    <div class="form-section-title"><span class="sec-num">8</span> Odaberi paket oglašavanja</div>
+    <div class="form-section-sub">Besplatni oglas je dostupan svima. Premium paketi povećavaju vidljivost.</div>
+    <div class="info-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p><strong>Besplatni oglas</strong> ostaje aktivan 30 dana. Premium oglasi su istaknuti na vrhu pretrage i na naslovnoj stranici što rezultira prosječno <strong>4× više upita</strong>.</p>
+    </div>
+    <div class="plans-grid" id="plansGrid">
+      <div class="plan-card selected" onclick="pickPlan(this)">
+        <div class="plan-radio"></div>
+        <div class="plan-name">Besplatno</div>
+        <div class="plan-price">0 € <span>/ 30 dana</span></div>
+        <ul class="plan-features">
+          <li>Oglas u pretrazi</li>
+          <li>Do 5 fotografija</li>
+          <li>Kontakt forma</li>
+          <li class="off">Istaknuto u pretrazi</li>
+          <li class="off">Naslovna stranica</li>
+          <li class="off">Statistike oglasa</li>
+        </ul>
+      </div>
+      <div class="plan-card featured" onclick="pickPlan(this)">
+        <div class="plan-badge">Najpopularnije</div>
+        <div class="plan-radio"></div>
+        <div class="plan-name">Standard</div>
+        <div class="plan-price">9 € <span>/ 30 dana</span></div>
+        <ul class="plan-features">
+          <li>Oglas u pretrazi</li>
+          <li>Do 15 fotografija</li>
+          <li>Kontakt forma</li>
+          <li>Istaknuto u pretrazi</li>
+          <li class="off">Naslovna stranica</li>
+          <li>Statistike oglasa</li>
+        </ul>
+      </div>
+      <div class="plan-card" onclick="pickPlan(this)">
+        <div class="plan-radio"></div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">24 € <span>/ 30 dana</span></div>
+        <ul class="plan-features">
+          <li>Oglas u pretrazi</li>
+          <li>Do 20 fotografija</li>
+          <li>Kontakt forma</li>
+          <li>Istaknuto u pretrazi</li>
+          <li>Naslovna stranica</li>
+          <li>Statistike oglasa</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /form-wrap -->
+
+<div class="submit-bar">
+  <div class="submit-bar-info">Korak <strong>1 od 5</strong> · Sve promjene se automatski spremaju</div>
+  <div class="submit-bar-btns">
+    <button class="btn-back" onclick="history.back()">← Odustani</button>
+    <button class="btn-next" onclick="handleNext()">
+      Dalje
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <img src="logo-footer.svg" alt="Croatia-Rent.com" style="height:40px;width:auto;margin-bottom:4px;">
+      <p>Sve za najam u Hrvatskoj na jednom mjestu. Direktan kontakt s vlasnicima — bez agencija, bez provizije.</p>
+    </div>
+    <div class="footer-col"><h4>Kategorije</h4><ul>
+      <li><a href="smjestaj.html"><img src="iko-smjestaj.png" class="footer-cat-ico"> Smještaj</a></li>
+      <li><a href="vozila.html"><img src="iko-vozila.png" class="footer-cat-ico"> Vozila</a></li>
+      <li><a href="plovila.html"><img src="iko-plovila.png" class="footer-cat-ico"> Plovila</a></li>
+      <li><a href="zabava.html"><img src="iko-zabava.png" class="footer-cat-ico"> Zabava</a></li>
+      <li><a href="sport.html"><img src="iko-sport.png" class="footer-cat-ico"> Sport</a></li>
+      <li><a href="usluge.html"><img src="iko-usluge.png" class="footer-cat-ico"> Usluge</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Regije</h4><ul><li><a href="#">Istra</a></li><li><a href="#">Kvarner</a></li><li><a href="#">Dalmacija</a></li><li><a href="#">Zagreb</a></li><li><a href="#">Slavonija</a></li></ul></div>
+    <div class="footer-col"><h4>Informacije</h4><ul><li><a href="#">O nama</a></li><li><a href="#">Cjenik oglasa</a></li><li><a href="#">FAQ</a></li><li><a href="#">Uvjeti korištenja</a></li><li><a href="#">Kontakt</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Croatia-Rent.com · Rentosaur™ · Sva prava pridržana</p>
+    <div class="footer-langs">
+      <div class="footer-flag"><img src="lang-hr.svg" alt="HR"></div><div class="footer-flag"><img src="lang-en.svg" alt="EN"></div><div class="footer-flag"><img src="lang-de.svg" alt="DE"></div><div class="footer-flag"><img src="lang-it.svg" alt="IT"></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleMobileMenu() { const m=document.getElementById('navMobileMenu'),b=document.getElementById('navHamburger'),o=m.classList.toggle('open');b.classList.toggle('open',o); }
+  function closeMobileMenu() { document.getElementById('navMobileMenu').classList.remove('open');document.getElementById('navHamburger').classList.remove('open'); }
+  document.addEventListener('click',e=>{ if(!e.target.closest('nav')&&!e.target.closest('.nav-mobile-menu'))closeMobileMenu(); });
+  document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>{ b.closest('.lang-switcher,.mob-menu-langs').querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active'); }));
+
+  function pickCat(btn) { document.querySelectorAll('.cat-pick-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); }
+  function setPriceType(btn) { document.querySelectorAll('.price-type-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+  function pickPlan(card) { document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected')); card.classList.add('selected'); }
+  function updateChar(el, countId, max) { document.getElementById(countId).textContent = el.value.length + '/' + max; }
+
+  function handleNext() {
+    const title = document.getElementById('titleInput').value.trim();
+    if (!title) { document.getElementById('titleInput').focus(); document.getElementById('titleInput').style.borderColor='#e05555'; return; }
+    alert('Oglas je uspješno kreiran! U produkcijskoj verziji prešli biste na korak 2.');
+  }
+
+  document.getElementById('titleInput').addEventListener('input', function() { this.style.borderColor = ''; });
+</script>
+</body>
+</html>

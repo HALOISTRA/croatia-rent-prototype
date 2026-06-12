@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objavi oglas | Croatia-Rent.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/feather-icons"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:#505A78; --navy-dark:#3a4259; --sky:#70B4EC; --sky-light:#89C2EF;
+    --blue-wash:#C4E1F7; --mint:#A7E8B6; --lavender:#D0C8FF; --yellow:#FFE8A0;
+    --white:#FFFFFF; --off-white:#F8FAFF; --text-main:#2D3450; --text-sub:#6B7299;
+    --radius-sm:12px; --radius-md:20px; --radius-lg:32px;
+    --shadow-sm:0 2px 12px rgba(80,90,120,.08); --shadow-md:0 8px 32px rgba(80,90,120,.14);
+    --cat-color:#505A78;
+  }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Sora',sans-serif; color:var(--text-main); background:var(--off-white); overflow-x:hidden; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; backdrop-filter:blur(20px); background:rgba(255,255,255,.92); border-bottom:1px solid rgba(80,90,120,.1); padding:0 5vw; height:70px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 20px rgba(80,90,120,.07); }
+  .nav-logo { display:flex; align-items:center; text-decoration:none; }
+  .nav-logo-img { height:38px; width:auto; }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .lang-btn { padding:5px 11px; border-radius:8px; font-size:.75rem; font-weight:700; border:1.5px solid transparent; cursor:pointer; background:transparent; color:var(--text-sub); font-family:'Sora',sans-serif; }
+  .lang-btn.active { background:var(--navy); color:white; border-color:var(--navy); }
+  .nav-cta { padding:9px 20px; border-radius:var(--radius-sm); font-size:.85rem; font-weight:700; background:var(--navy); color:white; border:none; cursor:pointer; text-decoration:none; }
+  .nav-save-draft { padding:8px 18px; border-radius:var(--radius-sm); font-size:.82rem; font-weight:600; background:transparent; color:var(--text-sub); border:1.5px solid rgba(80,90,120,.2); cursor:pointer; font-family:'Sora',sans-serif; transition:all .18s; }
+  .nav-save-draft:hover { border-color:var(--navy); color:var(--navy); }
+  .nav-hamburger { display:none; flex-direction:column; justify-content:center; gap:5px; width:40px; height:40px; border-radius:10px; cursor:pointer; border:1.5px solid rgba(80,90,120,.18); background:transparent; align-items:center; }
+  .nav-hamburger span { display:block; width:18px; height:2px; background:var(--navy); border-radius:2px; }
+  @media(max-width:700px){ .nav-right { display:none; } .nav-hamburger { display:flex; } }
+
+  /* PROGRESS BAR */
+  .wizard-progress { position:sticky; top:70px; z-index:90; background:white; border-bottom:1px solid rgba(80,90,120,.08); padding:0 5vw; }
+  .progress-inner { max-width:780px; margin:0 auto; display:flex; align-items:center; gap:0; padding:16px 0; }
+  .progress-step { display:flex; align-items:center; gap:8px; flex:1; position:relative; }
+  .progress-step:not(:last-child)::after { content:''; position:absolute; left:calc(50% + 20px); right:calc(-50% + 20px); top:50%; height:2px; background:rgba(80,90,120,.12); z-index:-1; transition:background .3s; }
+  .progress-step.done:not(:last-child)::after { background:var(--sky); }
+  .step-num { width:36px; height:36px; border-radius:50%; border:2px solid rgba(80,90,120,.18); background:white; display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; color:var(--text-sub); flex-shrink:0; transition:all .25s; margin:0 auto; }
+  .progress-step.active .step-num { border-color:var(--navy); background:var(--navy); color:white; box-shadow:0 0 0 4px rgba(80,90,120,.12); }
+  .progress-step.done .step-num { border-color:var(--sky); background:var(--sky); color:white; }
+  .step-done-ico { display:none; }
+  .progress-step.done .step-num-txt { display:none; }
+  .progress-step.done .step-done-ico { display:block; }
+  .step-label { font-size:.68rem; font-weight:600; color:var(--text-sub); white-space:nowrap; text-align:center; display:block; margin-top:4px; }
+  .progress-step.active .step-label { color:var(--navy); }
+  .progress-step.done .step-label { color:var(--sky); }
+  .progress-step-wrap { display:flex; flex-direction:column; align-items:center; flex:1; }
+  .progress-line { flex:1; height:2px; background:rgba(80,90,120,.12); margin:0 4px; margin-bottom:20px; transition:background .3s; }
+  .progress-line.done { background:var(--sky); }
+
+  /* MAIN LAYOUT */
+  .wizard-body { max-width:780px; margin:0 auto; padding:40px 5vw 80px; }
+
+  /* STEP PANELS */
+  .step-panel { display:none; animation:fadeIn .25s ease; }
+  .step-panel.active { display:block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .step-heading { margin-bottom:28px; }
+  .step-heading h2 { font-size:1.55rem; font-weight:800; color:var(--text-main); margin-bottom:6px; }
+  .step-heading p { font-size:.9rem; color:var(--text-sub); }
+
+  /* CATEGORY CARDS (Step 1) */
+  .cat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:600px){ .cat-grid { grid-template-columns:1fr 1fr; } }
+  .cat-card {
+    border:2px solid rgba(80,90,120,.12); border-radius:var(--radius-md); background:white;
+    padding:24px 16px; text-align:center; cursor:pointer; transition:all .2s;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .cat-card:hover { border-color:var(--sky); transform:translateY(-2px); box-shadow:var(--shadow-sm); }
+  .cat-card.selected { border-color:var(--cat-color); background:rgba(80,90,120,.04); box-shadow:0 0 0 3px rgba(80,90,120,.1); }
+  .cat-card-ico { width:64px; height:64px; border-radius:16px; display:flex; align-items:center; justify-content:center; }
+  .cat-card-ico img { width:36px; height:36px; object-fit:contain; filter:brightness(0) invert(1); }
+  .cat-card-name { font-size:.92rem; font-weight:700; color:var(--text-main); }
+  .cat-card-count { font-size:.75rem; color:var(--text-sub); }
+  .cat-card.selected .cat-card-name { color:var(--cat-color); }
+
+  /* FORM FIELDS */
+  .form-group { margin-bottom:22px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:580px){ .form-row { grid-template-columns:1fr; } }
+  .form-label { display:block; font-size:.82rem; font-weight:700; color:var(--text-main); margin-bottom:7px; }
+  .form-label span { font-weight:400; color:var(--text-sub); margin-left:4px; }
+  .form-input, .form-select, .form-textarea {
+    width:100%; padding:12px 16px; border-radius:var(--radius-sm); border:1.5px solid rgba(80,90,120,.18);
+    font-family:'Sora',sans-serif; font-size:.88rem; color:var(--text-main); background:white;
+    transition:border-color .18s, box-shadow .18s; outline:none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--sky); box-shadow:0 0 0 3px rgba(112,180,236,.15); }
+  .form-textarea { resize:vertical; min-height:120px; line-height:1.6; }
+  .form-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236B7299' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+  .char-count { display:flex; justify-content:flex-end; font-size:.72rem; color:var(--text-sub); margin-top:5px; }
+  .form-hint { font-size:.76rem; color:var(--text-sub); margin-top:6px; display:flex; align-items:flex-start; gap:5px; }
+  .form-hint::before { content:'ℹ'; flex-shrink:0; }
+
+  /* TAG INPUT */
+  .tag-input-wrap { display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:var(--radius-sm); border:1.5px solid rgba(80,90,120,.18); background:white; cursor:text; transition:border-color .18s; }
+  .tag-input-wrap:focus-within { border-color:var(--sky); box-shadow:0 0 0 3px rgba(112,180,236,.15); }
+  .tag-pill { background:var(--off-white); border:1.5px solid rgba(80,90,120,.15); color:var(--text-main); border-radius:8px; padding:4px 10px; font-size:.78rem; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .tag-pill button { background:none; border:none; cursor:pointer; color:var(--text-sub); font-size:.9rem; padding:0; line-height:1; }
+  .tag-input-field { border:none; outline:none; font-family:'Sora',sans-serif; font-size:.84rem; color:var(--text-main); flex:1; min-width:120px; background:transparent; }
+
+  /* DETAILS — specifics per category */
+  .spec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+  @media(max-width:580px){ .spec-grid { grid-template-columns:1fr 1fr; } }
+  .spec-card { border:2px solid rgba(80,90,120,.12); border-radius:var(--radius-sm); padding:10px 12px; cursor:pointer; transition:all .18s; background:white; text-align:center; }
+  .spec-card:hover { border-color:var(--sky); }
+  .spec-card.selected { border-color:var(--navy); background:rgba(80,90,120,.04); }
+  .spec-card-label { font-size:.78rem; font-weight:700; color:var(--text-main); }
+  .spec-card.selected .spec-card-label { color:var(--navy); }
+
+  /* AMENITIES */
+  .amenities-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media(max-width:680px){ .amenities-grid { grid-template-columns:1fr 1fr; } }
+  .amenity-btn { display:flex; align-items:center; gap:9px; padding:11px 13px; border:1.5px solid rgba(80,90,120,.14); border-radius:var(--radius-sm); background:white; cursor:pointer; transition:all .18s; font-family:'Sora',sans-serif; text-align:left; }
+  .amenity-btn:hover { border-color:var(--sky); }
+  .amenity-btn.on { border-color:var(--navy); background:rgba(80,90,120,.04); }
+  .amenity-ico { width:18px; height:18px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--text-sub); }
+  .amenity-ico svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; }
+  .amenity-btn.on .amenity-ico { color:var(--navy); }
+  .amenity-label { font-size:.76rem; font-weight:600; color:var(--text-sub); }
+  .amenity-btn.on .amenity-label { color:var(--navy); }
+  .form-section-title svg { width:15px; height:15px; stroke:currentColor; stroke-width:2.5; fill:none; vertical-align:-2px; margin-right:2px; }
+
+  /* PHOTOS */
+  .photo-upload-zone {
+    border:2px dashed rgba(80,90,120,.25); border-radius:var(--radius-md); background:white;
+    padding:48px 24px; text-align:center; cursor:pointer; transition:all .2s; margin-bottom:20px;
+  }
+  .photo-upload-zone:hover, .photo-upload-zone.drag-over { border-color:var(--sky); background:rgba(112,180,236,.04); }
+  .upload-ico { font-size:2.8rem; margin-bottom:14px; }
+  .upload-title { font-size:1.05rem; font-weight:700; margin-bottom:6px; }
+  .upload-sub { font-size:.82rem; color:var(--text-sub); margin-bottom:16px; }
+  .upload-btn-fake { display:inline-block; padding:10px 24px; border-radius:var(--radius-sm); background:var(--navy); color:white; font-size:.84rem; font-weight:700; cursor:pointer; }
+  .upload-limits { font-size:.73rem; color:var(--text-sub); margin-top:10px; }
+
+  .photo-thumbs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media(max-width:560px){ .photo-thumbs { grid-template-columns:repeat(3,1fr); } }
+  .photo-thumb {
+    aspect-ratio:1; border-radius:var(--radius-sm); overflow:hidden; position:relative;
+    border:2px solid rgba(80,90,120,.1); background:var(--off-white);
+  }
+  .photo-thumb img { width:100%; height:100%; object-fit:cover; }
+  .photo-thumb-add { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; border:2px dashed rgba(80,90,120,.2); background:white; }
+  .photo-thumb-add span { font-size:1.6rem; color:var(--text-sub); }
+  .photo-thumb-add small { font-size:.7rem; color:var(--text-sub); font-weight:600; }
+  .photo-thumb-main { position:absolute; top:6px; left:6px; background:rgba(80,90,120,.85); color:white; font-size:.62rem; font-weight:700; padding:3px 7px; border-radius:6px; }
+  .photo-thumb-del { position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.9); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.78rem; }
+  .photo-tip { background:rgba(255,232,160,.35); border:1.5px solid rgba(255,220,100,.5); border-radius:var(--radius-sm); padding:12px 16px; font-size:.8rem; color:#8a7020; display:flex; gap:10px; align-items:flex-start; }
+  .photo-tip strong { display:block; margin-bottom:2px; }
+
+  /* PRICING */
+  .price-type-tabs { display:flex; gap:10px; margin-bottom:24px; }
+  .price-tab { flex:1; padding:13px; border:2px solid rgba(80,90,120,.14); border-radius:var(--radius-sm); background:white; cursor:pointer; text-align:center; transition:all .2s; font-family:'Sora',sans-serif; }
+  .price-tab:hover { border-color:var(--sky); }
+  .price-tab.selected { border-color:var(--navy); background:rgba(80,90,120,.04); }
+  .price-tab-title { font-size:.88rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:3px; }
+  .price-tab.selected .price-tab-title { color:var(--navy); }
+  .price-tab-sub { font-size:.72rem; color:var(--text-sub); }
+
+  .price-input-wrap { position:relative; }
+  .price-currency { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:700; font-size:.95rem; color:var(--text-sub); pointer-events:none; }
+  .price-input-wrap .form-input { padding-left:36px; font-size:1.3rem; font-weight:700; }
+  .price-period { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:.8rem; color:var(--text-sub); }
+
+  .price-tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+  @media(max-width:560px){ .price-tiers { grid-template-columns:1fr; } }
+  .price-tier { background:white; border:1.5px solid rgba(80,90,120,.12); border-radius:var(--radius-sm); padding:14px 16px; }
+  .price-tier-label { font-size:.75rem; font-weight:700; color:var(--text-sub); margin-bottom:8px; text-transform:uppercase; letter-spacing:.04em; }
+  .price-tier .price-input-wrap .form-input { font-size:1rem; font-weight:700; }
+
+  .extras-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:560px){ .extras-grid { grid-template-columns:1fr; } }
+  .extra-row { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border:1.5px solid rgba(80,90,120,.12); border-radius:var(--radius-sm); background:white; }
+  .extra-label { font-size:.8rem; font-weight:600; color:var(--text-main); }
+  .extra-sub { font-size:.7rem; color:var(--text-sub); }
+  .toggle-wrap { position:relative; flex-shrink:0; }
+  .toggle-input { opacity:0; width:0; height:0; position:absolute; }
+  .toggle-slider { display:block; width:40px; height:22px; background:rgba(80,90,120,.18); border-radius:11px; cursor:pointer; transition:background .2s; position:relative; }
+  .toggle-slider::after { content:''; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:white; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+  .toggle-input:checked + .toggle-slider { background:var(--navy); }
+  .toggle-input:checked + .toggle-slider::after { transform:translateX(18px); }
+
+  /* REVIEW */
+  .review-card { background:white; border-radius:var(--radius-md); border:1.5px solid rgba(80,90,120,.1); overflow:hidden; margin-bottom:20px; }
+  .review-card-img { width:100%; height:200px; background:linear-gradient(135deg, #89C2EF, #70B4EC); display:flex; align-items:center; justify-content:center; font-size:3rem; }
+  .review-card-body { padding:20px 24px; }
+  .review-card-cat { font-size:.72rem; font-weight:700; color:var(--sky); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .review-card-title { font-size:1.15rem; font-weight:800; margin-bottom:6px; }
+  .review-card-loc { font-size:.82rem; color:var(--text-sub); margin-bottom:14px; }
+  .review-card-price { font-size:1.4rem; font-weight:800; color:var(--navy); }
+  .review-card-price span { font-size:.8rem; font-weight:500; color:var(--text-sub); }
+  .review-sections { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+  @media(max-width:580px){ .review-sections { grid-template-columns:1fr; } }
+  .review-section { background:white; border-radius:var(--radius-sm); border:1.5px solid rgba(80,90,120,.1); padding:16px 18px; }
+  .review-section-title { font-size:.75rem; font-weight:700; color:var(--text-sub); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px; }
+  .review-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:7px; }
+  .review-key { font-size:.8rem; color:var(--text-sub); }
+  .review-val { font-size:.8rem; font-weight:600; text-align:right; max-width:60%; }
+  .review-edit-link { font-size:.75rem; font-weight:700; color:var(--sky); text-decoration:none; cursor:pointer; }
+  .review-edit-link:hover { text-decoration:underline; }
+
+  .publish-panel { background:linear-gradient(135deg, #4a6fa8, #3a5088); border-radius:var(--radius-md); padding:28px 32px; color:white; text-align:center; }
+  .publish-panel h3 { font-size:1.25rem; font-weight:800; margin-bottom:8px; }
+  .publish-panel p { font-size:.88rem; opacity:.82; margin-bottom:22px; line-height:1.6; }
+  .publish-checklist { display:flex; flex-direction:column; gap:8px; margin-bottom:24px; text-align:left; }
+  .publish-check { display:flex; align-items:center; gap:10px; font-size:.82rem; }
+  .publish-check::before { content:'✓'; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; flex-shrink:0; }
+  .btn-publish { display:inline-block; padding:16px 40px; border-radius:var(--radius-sm); background:white; color:var(--navy); font-family:'Sora',sans-serif; font-size:1rem; font-weight:800; border:none; cursor:pointer; transition:all .2s; box-shadow:0 4px 20px rgba(0,0,0,.15); }
+  .btn-publish:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.2); }
+
+  /* SECTION DIVIDERS */
+  .form-section { margin-bottom:32px; }
+  .form-section-title { font-size:.82rem; font-weight:800; color:var(--text-sub); text-transform:uppercase; letter-spacing:.07em; margin-bottom:16px; padding-bottom:10px; border-bottom:1.5px solid rgba(80,90,120,.1); display:flex; align-items:center; gap:8px; }
+
+  /* STEP NAV BUTTONS */
+  .step-nav { display:flex; align-items:center; justify-content:space-between; margin-top:40px; padding-top:28px; border-top:1.5px solid rgba(80,90,120,.1); }
+  .btn-back { padding:12px 28px; border-radius:var(--radius-sm); border:1.5px solid rgba(80,90,120,.2); background:white; font-family:'Sora',sans-serif; font-size:.9rem; font-weight:700; color:var(--text-sub); cursor:pointer; transition:all .18s; }
+  .btn-back:hover { border-color:var(--navy); color:var(--navy); }
+  .btn-next { padding:13px 36px; border-radius:var(--radius-sm); background:var(--navy); color:white; font-family:'Sora',sans-serif; font-size:.9rem; font-weight:700; border:none; cursor:pointer; transition:all .18s; }
+  .btn-next:hover { background:var(--navy-dark); transform:translateY(-1px); box-shadow:var(--shadow-sm); }
+  .btn-next:disabled { background:rgba(80,90,120,.3); cursor:not-allowed; transform:none; box-shadow:none; }
+  .step-progress-text { font-size:.78rem; color:var(--text-sub); }
+  .step-progress-text strong { color:var(--navy); }
+
+  /* FIELD VALIDATION */
+  .form-input.error, .form-select.error, .form-textarea.error { border-color:#e85858; }
+  .field-error { font-size:.75rem; color:#e85858; margin-top:5px; display:flex; align-items:center; gap:4px; }
+  .field-error::before { content:'⚠'; }
+
+  /* SUCCESS STATE */
+  .success-screen { text-align:center; padding:60px 20px; display:none; }
+  .success-screen.active { display:block; animation:fadeIn .4s ease; }
+  .success-ico { font-size:5rem; margin-bottom:20px; }
+  .success-screen h2 { font-size:1.8rem; font-weight:800; margin-bottom:10px; }
+  .success-screen p { font-size:.95rem; color:var(--text-sub); max-width:440px; margin:0 auto 28px; line-height:1.6; }
+  .success-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn-outline { padding:12px 28px; border-radius:var(--radius-sm); border:2px solid var(--navy); color:var(--navy); background:white; font-family:'Sora',sans-serif; font-size:.9rem; font-weight:700; text-decoration:none; cursor:pointer; transition:all .18s; }
+  .btn-outline:hover { background:var(--navy); color:white; }
+  .btn-primary-link { padding:12px 28px; border-radius:var(--radius-sm); background:var(--navy); color:white; font-family:'Sora',sans-serif; font-size:.9rem; font-weight:700; text-decoration:none; transition:all .18s; }
+  .btn-primary-link:hover { background:var(--navy-dark); }
+
+  /* TOOLTIP / INFO BOX */
+  .info-box { background:rgba(112,180,236,.1); border:1.5px solid rgba(112,180,236,.35); border-radius:var(--radius-sm); padding:12px 16px; font-size:.8rem; color:#3a5a80; line-height:1.55; margin-bottom:20px; }
+  .info-box strong { color:#2d4060; }
+
+  /* LOCATION AUTOCOMPLETE MOCK */
+  .location-wrap { position:relative; }
+  .location-dropdown { position:absolute; top:100%; left:0; right:0; background:white; border:1.5px solid rgba(80,90,120,.18); border-top:none; border-radius:0 0 var(--radius-sm) var(--radius-sm); box-shadow:var(--shadow-md); z-index:10; display:none; }
+  .location-wrap.open .location-dropdown { display:block; }
+  .loc-opt { padding:11px 16px; font-size:.84rem; cursor:pointer; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(80,90,120,.07); }
+  .loc-opt:last-child { border-bottom:none; }
+  .loc-opt:hover { background:var(--off-white); }
+  .loc-icon { font-size:1rem; }
+  .loc-name { font-weight:600; }
+  .loc-reg { font-size:.73rem; color:var(--text-sub); }
+
+  /* FOOTER */
+  footer { background:var(--navy-dark); color:rgba(255,255,255,.7); padding:40px 5vw 28px; font-size:.82rem; }
+  .footer-bottom { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .footer-copy { opacity:.6; }
+  .footer-links { display:flex; gap:16px; flex-wrap:wrap; }
+  .footer-links a { color:rgba(255,255,255,.6); text-decoration:none; }
+  .footer-links a:hover { color:white; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.svg" alt="Croatia-Rent" class="nav-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span style="display:none;font-weight:800;font-size:1.1rem;color:var(--navy)">Croatia-Rent</span>
+  </a>
+  <div class="nav-right">
+    <div style="display:flex;gap:4px">
+      <button class="lang-btn active">HR</button>
+      <button class="lang-btn">EN</button>
+      <button class="lang-btn">DE</button>
+    </div>
+    <button class="nav-save-draft" onclick="saveDraft()">Spremi skicu</button>
+    <a href="profil.html" class="nav-cta">Moj profil</a>
+  </div>
+  <button class="nav-hamburger" onclick="this.classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="wizard-progress" id="wizardProgress">
+  <div class="progress-inner">
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn1"><span class="step-num-txt">1</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Kategorija</span>
+    </div>
+    <div class="progress-line" id="pl1"></div>
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn2"><span class="step-num-txt">2</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Osnovni podaci</span>
+    </div>
+    <div class="progress-line" id="pl2"></div>
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn3"><span class="step-num-txt">3</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Detalji</span>
+    </div>
+    <div class="progress-line" id="pl3"></div>
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn4"><span class="step-num-txt">4</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Fotografije</span>
+    </div>
+    <div class="progress-line" id="pl4"></div>
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn5"><span class="step-num-txt">5</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Cijena</span>
+    </div>
+    <div class="progress-line" id="pl5"></div>
+    <div class="progress-step-wrap">
+      <div class="step-num" id="sn6"><span class="step-num-txt">6</span><span class="step-done-ico">✓</span></div>
+      <span class="step-label">Pregled</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN WIZARD BODY -->
+<div class="wizard-body">
+
+  <!-- ── KORAK 1: KATEGORIJA ── -->
+  <div class="step-panel active" id="step1">
+    <div class="step-heading">
+      <h2>Što iznajmljuješ?</h2>
+      <p>Odaberi kategoriju oglasa. Od toga ovise polja koja ćeš ispuniti.</p>
+    </div>
+
+    <div class="cat-grid">
+      <div class="cat-card" onclick="selectCat(this,'smjestaj')" data-cat="smjestaj">
+        <div class="cat-card-ico" style="background:#4a88c8">
+          <img src="ico-smjestaj.svg" alt="">
+        </div>
+        <div class="cat-card-name">Smještaj</div>
+        <div class="cat-card-count">Apartmani, kuće, vile…</div>
+      </div>
+      <div class="cat-card" onclick="selectCat(this,'plovila')" data-cat="plovila">
+        <div class="cat-card-ico" style="background:#2a9fa8">
+          <img src="ico-plovila.svg" alt="">
+        </div>
+        <div class="cat-card-name">Plovila</div>
+        <div class="cat-card-count">Brodovi, jedrilice, kajaci…</div>
+      </div>
+      <div class="cat-card" onclick="selectCat(this,'vozila')" data-cat="vozila">
+        <div class="cat-card-ico" style="background:#7060c0">
+          <img src="ico-vozila.svg" alt="">
+        </div>
+        <div class="cat-card-name">Vozila</div>
+        <div class="cat-card-count">Auti, motori, bicikli…</div>
+      </div>
+      <div class="cat-card" onclick="selectCat(this,'zabava')" data-cat="zabava">
+        <div class="cat-card-ico" style="background:#e05890">
+          <img src="ico-zabava.svg" alt="">
+        </div>
+        <div class="cat-card-name">Zabava</div>
+        <div class="cat-card-count">Glazbeni sustavi, rekviziti…</div>
+      </div>
+      <div class="cat-card" onclick="selectCat(this,'sport')" data-cat="sport">
+        <div class="cat-card-ico" style="background:#38a858">
+          <img src="ico-sport.svg" alt="">
+        </div>
+        <div class="cat-card-name">Sport & Outdoor</div>
+        <div class="cat-card-count">Surf, bike, ronilačka…</div>
+      </div>
+      <div class="cat-card" onclick="selectCat(this,'usluge')" data-cat="usluge">
+        <div class="cat-card-ico" style="background:#d08020">
+          <img src="ico-usluge.svg" alt="">
+        </div>
+        <div class="cat-card-name">Usluge</div>
+        <div class="cat-card-count">Vodič, foto, prijevoz…</div>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <a href="profil.html" class="btn-back">← Odustani</a>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="step-progress-text">Korak <strong>1</strong> od <strong>6</strong></span>
+        <button class="btn-next" id="btn-next-1" onclick="nextStep(2)" disabled>Dalje →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KORAK 2: OSNOVNI PODACI ── -->
+  <div class="step-panel" id="step2">
+    <div class="step-heading">
+      <h2>Osnovni podaci</h2>
+      <p>Naslov, opis i lokacija. Ovi podaci prikazuju se kupcima pri pretraživanju.</p>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="edit-3"></i> Naslov i opis</div>
+
+      <div class="form-group">
+        <label class="form-label">Naslov oglasa <span>*</span></label>
+        <input type="text" class="form-input" id="field-title" placeholder="npr. Apartman s pogledom na more, Pula centar" maxlength="80" oninput="updateChar(this,'char-title',80)">
+        <div class="char-count"><span id="char-title">0</span>/80</div>
+        <div class="form-hint">Budi konkretan — upiši tip, lokaciju i ključnu prednost.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Opis <span>*</span></label>
+        <textarea class="form-textarea" id="field-desc" placeholder="Opiši što iznajmljuješ, što je uključeno, posebnosti…" maxlength="1200" rows="6" oninput="updateChar(this,'char-desc',1200)"></textarea>
+        <div class="char-count"><span id="char-desc">0</span>/1200</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="map-pin"></i> Lokacija</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Regija <span>*</span></label>
+          <select class="form-select" id="field-region" onchange="filterCities()">
+            <option value="">— Odaberi regiju —</option>
+            <option value="istra-kvarner">Istra i Kvarner</option>
+            <option value="sj-dalmacija">Sjeverna Dalmacija</option>
+            <option value="ju-dalmacija">Južna Dalmacija</option>
+            <option value="sj-hrvatska">Sjeverna Hrvatska</option>
+            <option value="ist-hrvatska">Istočna Hrvatska</option>
+            <option value="gorski-lika">Gorski Kotar & Lika</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Grad / Mjesto <span>*</span></label>
+          <div class="location-wrap" id="locWrap">
+            <input type="text" class="form-input" id="field-city" placeholder="Upišite grad…" autocomplete="off"
+              oninput="showLocSuggestions(this.value)" onfocus="showLocSuggestions(this.value)" onblur="setTimeout(()=>document.getElementById('locWrap').classList.remove('open'),200)">
+            <div class="location-dropdown" id="locDropdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Adresa <span style="font-weight:400;color:var(--text-sub);">(opcionalno)</span></label>
+        <input type="text" class="form-input" id="field-address" placeholder="npr. Ulica dr. Franje Tuđmana 12">
+        <div class="form-hint">Točna adresa prikazuje se samo potvrđenim upitima — u oglasu ostaje samo grad.</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="tag"></i> Oznake</div>
+      <div class="form-group">
+        <label class="form-label">Ključne riječi / tagovi <span style="font-weight:400;color:var(--text-sub);">(do 8)</span></label>
+        <div class="tag-input-wrap" id="tagWrap" onclick="document.getElementById('tagField').focus()">
+          <input type="text" class="tag-input-field" id="tagField" placeholder="Upišite tag i pritisnite Enter…" onkeydown="addTag(event)">
+        </div>
+        <div class="form-hint">Npr. pogled na more, blizina plaže, klima, parking…</div>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(1)">← Natrag</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="step-progress-text">Korak <strong>2</strong> od <strong>6</strong></span>
+        <button class="btn-next" onclick="validateStep2()">Dalje →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KORAK 3: DETALJI ── -->
+  <div class="step-panel" id="step3">
+    <div class="step-heading">
+      <h2>Detalji i specifikacije</h2>
+      <p id="step3-sub">Specifična polja za tvoju kategoriju.</p>
+    </div>
+
+    <!-- SMJEŠTAJ detalji -->
+    <div id="details-smjestaj">
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="home"></i> Tip smještaja</div>
+        <div class="spec-grid" id="smj-type-grid">
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">🏠 Kuća</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">🏙 Apartman</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">🌊 Vila</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">⛺ Kamp / Glamping</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">🛏 Soba</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'smj-type')"><div class="spec-card-label">🏰 Ostalo</div></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="users"></i> Kapacitet</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Broj osoba</label>
+            <select class="form-select" id="smj-guests">
+              <option>1 osoba</option><option>2 osobe</option><option selected>3–4 osobe</option>
+              <option>5–6 osoba</option><option>7–8 osoba</option><option>9–12 osoba</option><option>13+ osoba</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Broj spavaćih soba</label>
+            <select class="form-select" id="smj-beds">
+              <option>Studio (1 prostorija)</option><option selected>1 soba</option><option>2 sobe</option>
+              <option>3 sobe</option><option>4 sobe</option><option>5+ soba</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Broj kupaonice</label>
+            <select class="form-select">
+              <option>½ (samo WC)</option><option selected>1 kupaonica</option><option>2 kupaonice</option><option>3+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Veličina (m²) <span>opcija</span></label>
+            <input type="number" class="form-input" placeholder="npr. 65" min="10" max="2000">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="star"></i> Sadržaji</div>
+        <div class="amenities-grid">
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="eye"></i></span><span class="amenity-label">Pogled na more</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="map-pin"></i></span><span class="amenity-label">Parking</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="wind"></i></span><span class="amenity-label">Klima uređaj</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="wifi"></i></span><span class="amenity-label">WiFi</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="droplet"></i></span><span class="amenity-label">Bazen</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="heart"></i></span><span class="amenity-label">Ljubimci OK</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="sun"></i></span><span class="amenity-label">Terasa / vrt</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="coffee"></i></span><span class="amenity-label">Potpuno opremljena kuhinja</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="anchor"></i></span><span class="amenity-label">Blizina marine</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="user"></i></span><span class="amenity-label">Pristup invalidima</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="zap"></i></span><span class="amenity-label">Roštilj</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="moon"></i></span><span class="amenity-label">Posteljina uključena</span></button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="clipboard"></i> Pravila</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Check-in od</label>
+            <select class="form-select"><option>14:00</option><option>15:00</option><option selected>16:00</option><option>17:00</option><option>18:00</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Check-out do</label>
+            <select class="form-select"><option>09:00</option><option selected>10:00</option><option>11:00</option><option>12:00</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Min. boravak</label>
+            <select class="form-select"><option>1 noć</option><option selected>2 noći</option><option>3 noći</option><option>7 noći</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pušenje</label>
+            <select class="form-select"><option selected>Nije dozvoljeno</option><option>Samo vani / terasa</option><option>Dozvoljeno</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLOVILA detalji -->
+    <div id="details-plovila" style="display:none">
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="anchor"></i> Tip plovila</div>
+        <div class="spec-grid">
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">🛥 Motorni brod</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">⛵ Jedrilica</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">🚤 Gliser</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">🛶 Kajak / SUP</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">🚢 Katamaran</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'pl-type')"><div class="spec-card-label">⚓ Gumenjakj / RIB</div></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="sliders"></i> Tehničke specifikacije</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Duljina (m)</label><input type="number" class="form-input" placeholder="npr. 9.5" step="0.1"></div>
+          <div class="form-group"><label class="form-label">Kapacitet putnika</label><input type="number" class="form-input" placeholder="npr. 8"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Snaga motora (KS)</label><input type="number" class="form-input" placeholder="npr. 150"></div>
+          <div class="form-group"><label class="form-label">Godište</label><input type="number" class="form-input" placeholder="npr. 2018" min="1980" max="2025"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="check-circle"></i> Oprema i dodaci</div>
+        <div class="amenities-grid">
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="navigation"></i></span><span class="amenity-label">GPS navigacija</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="anchor"></i></span><span class="amenity-label">Sidro i lanci</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="droplet"></i></span><span class="amenity-label">Ronilačka oprema</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="activity"></i></span><span class="amenity-label">Ribolov oprema</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="shield"></i></span><span class="amenity-label">Spasavajući prsluk</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="thermometer"></i></span><span class="amenity-label">Hladnjak</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="sun"></i></span><span class="amenity-label">Suncobran / platno</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="user"></i></span><span class="amenity-label">Skipper uključen</span></button>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="key"></i> Uvjeti</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Potrebna licenca</label><select class="form-select"><option>Nije potrebna</option><option>B kategorija</option><option selected>C kategorija (VHF)</option><option>D kategorija</option></select></div>
+          <div class="form-group"><label class="form-label">Min. najam</label><select class="form-select"><option>½ dan (4h)</option><option selected>1 dan</option><option>2 dana</option><option>Tjedni najam</option></select></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOZILA detalji -->
+    <div id="details-vozila" style="display:none">
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="truck"></i> Tip vozila</div>
+        <div class="spec-grid">
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🚗 Automobil</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🏍 Motor / Skuter</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🚐 Kombi / Van</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🚙 SUV / 4×4</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🚌 Autobus</div></div>
+          <div class="spec-card" onclick="specToggle(this,true,'voz-type')"><div class="spec-card-label">🚲 Bicikl / E-bicikl</div></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="tool"></i> Specifikacije</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Marka</label><input type="text" class="form-input" placeholder="npr. Volkswagen"></div>
+          <div class="form-group"><label class="form-label">Model</label><input type="text" class="form-input" placeholder="npr. Golf 7"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Godište</label><input type="number" class="form-input" placeholder="npr. 2020"></div>
+          <div class="form-group"><label class="form-label">Transmisija</label><select class="form-select"><option selected>Automatski</option><option>Ručni</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Gorivo</label><select class="form-select"><option>Benzin</option><option selected>Diesel</option><option>Hibrid</option><option>Električno</option></select></div>
+          <div class="form-group"><label class="form-label">Broj sjedala</label><select class="form-select"><option>2</option><option>4</option><option selected>5</option><option>7</option><option>8+</option></select></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="check-circle"></i> Oprema</div>
+        <div class="amenities-grid">
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="wind"></i></span><span class="amenity-label">Klima</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="navigation"></i></span><span class="amenity-label">GPS navigacija</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="radio"></i></span><span class="amenity-label">Android Auto/CarPlay</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="alert-circle"></i></span><span class="amenity-label">Parking senzori</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="heart"></i></span><span class="amenity-label">Ljubimci OK</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="x-circle"></i></span><span class="amenity-label">Nepušački</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="minus-square"></i></span><span class="amenity-label">Krovni nosač</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="user"></i></span><span class="amenity-label">Sjedalica za dijete</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OSTALE KATEGORIJE (generički) -->
+    <div id="details-generic" style="display:none">
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="list"></i> Specifikacije</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stanje</label><select class="form-select"><option>Novo</option><option selected>Kao novo</option><option>Dobro</option><option>Zadovoljavajuće</option></select></div>
+          <div class="form-group"><label class="form-label">Godište / verzija</label><input type="text" class="form-input" placeholder="npr. 2022"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Tehnička specifikacija</label><textarea class="form-textarea" rows="4" placeholder="Navedi tehničke detalje…"></textarea></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i data-feather="check-circle"></i> Uključeno u cijenu</div>
+        <div class="amenities-grid">
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="truck"></i></span><span class="amenity-label">Dostava / prijevoz</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="tool"></i></span><span class="amenity-label">Tehnička podrška</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="package"></i></span><span class="amenity-label">Oprema za upotrebu</span></button>
+          <button type="button" class="amenity-btn" onclick="this.classList.toggle('on')"><span class="amenity-ico"><i data-feather="book-open"></i></span><span class="amenity-label">Instrukcije / obuka</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(2)">← Natrag</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="step-progress-text">Korak <strong>3</strong> od <strong>6</strong></span>
+        <button class="btn-next" onclick="nextStep(4)">Dalje →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KORAK 4: FOTOGRAFIJE ── -->
+  <div class="step-panel" id="step4">
+    <div class="step-heading">
+      <h2>Fotografije</h2>
+      <p>Oglasi s fotografijama dobivaju 5× više upita. Prva fotografija bit će naslovnica.</p>
+    </div>
+
+    <div class="photo-tip" style="margin-bottom:20px">
+      <span style="display:flex;align-items:center;flex-shrink:0;padding-top:1px"><i data-feather="info" style="width:16px;height:16px;stroke:#8a7020;stroke-width:2.5"></i></span>
+      <div><strong>Savjet za bolje fotografije</strong> — Fotografiraj po danjem svjetlu, širokokutnim objektivom. Prikaži sve prostorije i okolicu. Horizontalne fotografije izgledaju bolje od vertikalnih.</div>
+    </div>
+
+    <div class="photo-upload-zone" id="dropZone"
+         ondragover="event.preventDefault();this.classList.add('drag-over')"
+         ondragleave="this.classList.remove('drag-over')"
+         ondrop="handleDrop(event)"
+         onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="handleFiles(this.files)">
+      <div class="upload-ico"><i data-feather="camera" style="width:48px;height:48px;stroke:var(--text-sub);stroke-width:1.5"></i></div>
+      <div class="upload-title">Povuci i ispusti fotografije ovdje</div>
+      <div class="upload-sub">ili klikni za odabir s računala</div>
+      <div class="upload-btn-fake">Odaberi fotografije</div>
+      <div class="upload-limits">JPG, PNG, WebP · Max. 10 MB po fotografiji · Do 20 fotografija</div>
+    </div>
+
+    <div class="photo-thumbs" id="photoThumbs">
+      <!-- Demo photos -->
+      <div class="photo-thumb">
+        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=200&q=80" alt="">
+        <div class="photo-thumb-main">Naslovnica</div>
+        <button class="photo-thumb-del" onclick="removePhoto(this.parentElement)">✕</button>
+      </div>
+      <div class="photo-thumb">
+        <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=200&q=80" alt="">
+        <button class="photo-thumb-del" onclick="removePhoto(this.parentElement)">✕</button>
+      </div>
+      <div class="photo-thumb">
+        <img src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=200&q=80" alt="">
+        <button class="photo-thumb-del" onclick="removePhoto(this.parentElement)">✕</button>
+      </div>
+      <div class="photo-thumb photo-thumb-add" onclick="document.getElementById('fileInput').click()">
+        <span>+</span><small>Dodaj</small>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;font-size:.78rem;color:var(--text-sub);">3 od 20 fotografija · Povuci za promjenu redosljeda</div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(3)">← Natrag</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="step-progress-text">Korak <strong>4</strong> od <strong>6</strong></span>
+        <button class="btn-next" onclick="nextStep(5)">Dalje →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KORAK 5: CIJENA ── -->
+  <div class="step-panel" id="step5">
+    <div class="step-heading">
+      <h2>Cijena i dostupnost</h2>
+      <p>Postavi cijenu i uvjete plaćanja. Uvijek možeš promijeniti naknadno.</p>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="credit-card"></i> Vrsta naplate</div>
+      <div class="price-type-tabs">
+        <div class="price-tab selected" onclick="selectPriceTab(this,'noc')">
+          <span class="price-tab-title">Po noći / danu</span>
+          <span class="price-tab-sub">Standardno za smještaj i vozila</span>
+        </div>
+        <div class="price-tab" onclick="selectPriceTab(this,'sat')">
+          <span class="price-tab-title">Po satu</span>
+          <span class="price-tab-sub">Za kratke najme i usluge</span>
+        </div>
+        <div class="price-tab" onclick="selectPriceTab(this,'fiksno')">
+          <span class="price-tab-title">Fiksna cijena</span>
+          <span class="price-tab-sub">Paket / jednokratna usluga</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="dollar-sign"></i> Osnovna cijena</div>
+      <div class="form-group">
+        <label class="form-label">Cijena <span id="price-unit-label">po noći</span> (EUR)</label>
+        <div class="price-input-wrap">
+          <span class="price-currency">€</span>
+          <input type="number" class="form-input" id="field-price" placeholder="0" min="0" step="5">
+          <span class="price-period" id="price-period-label">/ noć</span>
+        </div>
+        <div class="form-hint">Prosječna cijena u tvojoj regiji: <strong>95 € / noć</strong> za sličan smještaj.</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="calendar"></i> Sezonske cijene</div>
+      <div class="info-box">
+        <strong>Preporučujemo 3 razine</strong> — Turisti u srpnju/kolovozu plaćaju i 2–3× više nego u predseason. Postavi sezonske cijene da maksimiziraš prihod.
+      </div>
+      <div class="price-tiers">
+        <div class="price-tier">
+          <div class="price-tier-label">🌱 Predsezone</div>
+          <div class="form-hint" style="margin-bottom:8px;font-size:.7rem">Travanj – Lipanj, Rujan – Listopad</div>
+          <div class="price-input-wrap">
+            <span class="price-currency">€</span>
+            <input type="number" class="form-input" placeholder="0" min="0" style="font-size:.95rem">
+          </div>
+        </div>
+        <div class="price-tier">
+          <div class="price-tier-label">☀️ Sezona</div>
+          <div class="form-hint" style="margin-bottom:8px;font-size:.7rem">Srpanj – Kolovoz</div>
+          <div class="price-input-wrap">
+            <span class="price-currency">€</span>
+            <input type="number" class="form-input" placeholder="0" min="0" style="font-size:.95rem">
+          </div>
+        </div>
+        <div class="price-tier">
+          <div class="price-tier-label">❄️ Izvan sezone</div>
+          <div class="form-hint" style="margin-bottom:8px;font-size:.7rem">Studeni – Ožujak</div>
+          <div class="price-input-wrap">
+            <span class="price-currency">€</span>
+            <input type="number" class="form-input" placeholder="0" min="0" style="font-size:.95rem">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="plus-circle"></i> Dodatne naknade</div>
+      <div class="extras-grid">
+        <div class="extra-row">
+          <div><div class="extra-label">Naknada za čišćenje</div><div class="extra-sub">Jednokratno po rezervaciji</div></div>
+          <label class="toggle-wrap"><input type="checkbox" class="toggle-input"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="extra-row">
+          <div><div class="extra-label">Depozit</div><div class="extra-sub">Vraca se po odjavi</div></div>
+          <label class="toggle-wrap"><input type="checkbox" class="toggle-input" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="extra-row">
+          <div><div class="extra-label">Gradska pristojba</div><div class="extra-sub">Boravišna taksa (po osobi)</div></div>
+          <label class="toggle-wrap"><input type="checkbox" class="toggle-input"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="extra-row">
+          <div><div class="extra-label">Završno čišćenje gosta</div><div class="extra-sub">Gost čisti na odlasku</div></div>
+          <label class="toggle-wrap"><input type="checkbox" class="toggle-input"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><i data-feather="lock"></i> Plaćanje i otkazivanje</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Način plaćanja</label>
+          <select class="form-select">
+            <option selected>Kartica i gotovina</option>
+            <option>Samo kartica</option>
+            <option>Samo gotovina</option>
+            <option>Bankovni transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Politika otkazivanja</label>
+          <select class="form-select">
+            <option>Fleksibilno (besplatno 24h)</option>
+            <option selected>Umjereno (besplatno 5 dana)</option>
+            <option>Strogo (nema povrata)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(4)">← Natrag</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="step-progress-text">Korak <strong>5</strong> od <strong>6</strong></span>
+        <button class="btn-next" onclick="nextStep(6)">Dalje →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KORAK 6: PREGLED ── -->
+  <div class="step-panel" id="step6">
+    <div class="step-heading">
+      <h2>Pregled i objava</h2>
+      <p>Provjeri sve podatke prije objave. Oglas možeš uređivati i naknadno.</p>
+    </div>
+
+    <div class="review-card">
+      <div class="review-card-img">🏠</div>
+      <div class="review-card-body">
+        <div class="review-card-cat" id="rv-cat">Smještaj</div>
+        <div class="review-card-title" id="rv-title">Apartman s pogledom na more, Pula centar</div>
+        <div class="review-card-loc" id="rv-loc">📍 Pula, Istra i Kvarner</div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <div class="review-card-price" id="rv-price">€ 85 <span>/ noć</span></div>
+          <div style="font-size:.75rem;color:var(--text-sub)">+ komunalije</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-sections">
+      <div class="review-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="review-section-title">Osnovni podaci</div>
+          <span class="review-edit-link" onclick="goStep(2)">Uredi</span>
+        </div>
+        <div class="review-row"><span class="review-key">Naslov</span><span class="review-val" id="rv-t2">Apartman s pogledom na more</span></div>
+        <div class="review-row"><span class="review-key">Lokacija</span><span class="review-val" id="rv-loc2">Pula</span></div>
+        <div class="review-row"><span class="review-key">Kategorija</span><span class="review-val" id="rv-cat2">Smještaj</span></div>
+        <div class="review-row"><span class="review-key">Tagovi</span><span class="review-val">pogled, more, parking</span></div>
+      </div>
+      <div class="review-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="review-section-title">Detalji</div>
+          <span class="review-edit-link" onclick="goStep(3)">Uredi</span>
+        </div>
+        <div class="review-row"><span class="review-key">Tip</span><span class="review-val">Apartman</span></div>
+        <div class="review-row"><span class="review-key">Kapacitet</span><span class="review-val">4 osobe, 2 sobe</span></div>
+        <div class="review-row"><span class="review-key">Veličina</span><span class="review-val">65 m²</span></div>
+        <div class="review-row"><span class="review-key">Check-in</span><span class="review-val">16:00 — 10:00</span></div>
+      </div>
+      <div class="review-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="review-section-title">Fotografije</div>
+          <span class="review-edit-link" onclick="goStep(4)">Uredi</span>
+        </div>
+        <div class="review-row"><span class="review-key">Broj fotografija</span><span class="review-val">3 fotografije ✓</span></div>
+        <div class="review-row"><span class="review-key">Naslovnica</span><span class="review-val">Fotografija 1</span></div>
+      </div>
+      <div class="review-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="review-section-title">Cijena</div>
+          <span class="review-edit-link" onclick="goStep(5)">Uredi</span>
+        </div>
+        <div class="review-row"><span class="review-key">Osnovna cijena</span><span class="review-val">€ 85 / noć</span></div>
+        <div class="review-row"><span class="review-key">Sezona</span><span class="review-val">€ 130 / noć</span></div>
+        <div class="review-row"><span class="review-key">Otkazivanje</span><span class="review-val">Umjereno</span></div>
+        <div class="review-row"><span class="review-key">Plaćanje</span><span class="review-val">Kartica i gotovina</span></div>
+      </div>
+    </div>
+
+    <div class="publish-panel">
+      <h3>Spreman za objavu? 🚀</h3>
+      <p>Oglas će biti vidljiv svim posjetiteljima odmah nakon objave. Sve rezervacije primaju na email i u aplikaciji.</p>
+      <div class="publish-checklist" style="max-width:360px;margin:0 auto 24px">
+        <div class="publish-check">Kategorija i lokacija postavljene</div>
+        <div class="publish-check">Opis i naslov popunjeni</div>
+        <div class="publish-check">3 fotografije dodane</div>
+        <div class="publish-check">Cijena i uvjeti definirani</div>
+      </div>
+      <button class="btn-publish" onclick="publishListing()">Objavi oglas →</button>
+    </div>
+
+    <div class="step-nav" style="justify-content:flex-start">
+      <button class="btn-back" onclick="goStep(5)">← Natrag</button>
+      <span class="step-progress-text" style="margin-left:auto">Korak <strong>6</strong> od <strong>6</strong></span>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-ico"><i data-feather="check-circle" style="width:80px;height:80px;stroke:var(--sky);stroke-width:1.5"></i></div>
+    <h2>Oglas je objavljen!</h2>
+    <p>Tvoj oglas je vidljiv svim posjetiteljima Croatia-Rent.com. Prve upite možeš očekivati uskoro.</p>
+    <div class="success-actions">
+      <a href="profil.html" class="btn-outline">← Moj profil</a>
+      <a href="novi-oglas.html" class="btn-primary-link">Dodaj novi oglas</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Croatia-Rent.com — Sve za najam u Hrvatskoj</div>
+    <div class="footer-links">
+      <a href="#">Uvjeti korištenja</a>
+      <a href="#">Privatnost</a>
+      <a href="#">Kontakt</a>
+      <a href="index.html">Početna</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+let currentStep = 1;
+let selectedCat = '';
+const catColors = {
+  smjestaj:'#4a88c8', plovila:'#2a9fa8', vozila:'#7060c0',
+  zabava:'#e05890', sport:'#38a858', usluge:'#d08020'
+};
+const catNames = {
+  smjestaj:'Smještaj', plovila:'Plovila', vozila:'Vozila',
+  zabava:'Zabava', sport:'Sport & Outdoor', usluge:'Usluge'
+};
+const tags = [];
+const citiesByRegion = {
+  'istra-kvarner': ['Pula','Rovinj','Poreč','Umag','Novigrad','Labin','Rijeka','Opatija','Crikvenica','Krk','Cres','Lošinj'],
+  'sj-dalmacija':  ['Zadar','Šibenik','Pag','Biograd','Vodice','Primošten','Murter','Dugi Otok'],
+  'ju-dalmacija':  ['Split','Dubrovnik','Hvar','Brač','Makarska','Korčula','Trogir','Vis'],
+  'sj-hrvatska':   ['Zagreb','Varaždin','Karlovac','Samobor','Krapina','Čakovec'],
+  'ist-hrvatska':  ['Osijek','Vukovar','Đakovo','Slavonski Brod','Vinkovci','Ilok'],
+  'gorski-lika':   ['Plitvička Jezera','Ogulin','Delnice','Gospić','Otočac','Čabar']
+};
+
+function updateStepUI(step) {
+  // Panels
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('step' + step);
+  if (panel) panel.classList.add('active');
+  // Hide progress / success
+  document.getElementById('wizardProgress').style.display = step > 6 ? 'none' : '';
+  document.getElementById('successScreen').style.display = 'none';
+  // Scroll
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(() => feather.replace(), 50);
+
+  // Progress indicators
+  for (let i = 1; i <= 6; i++) {
+    const sn = document.getElementById('sn' + i);
+    const pl = document.getElementById('pl' + i);
+    if (!sn) continue;
+    sn.className = 'step-num';
+    if (i < step) sn.classList.add('done');
+    else if (i === step) sn.classList.add('active');
+    if (pl) pl.className = 'progress-line' + (i < step ? ' done' : '');
+  }
+
+  // Add active class to step-wrap labels
+  document.querySelectorAll('.progress-step-wrap').forEach((wrap, idx) => {
+    wrap.querySelectorAll('.step-label').forEach(lbl => {
+      lbl.style.color = (idx + 1 === step) ? 'var(--navy)' : (idx + 1 < step ? 'var(--sky)' : 'var(--text-sub)');
+    });
+  });
+}
+
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCat = cat;
+  const col = catColors[cat] || 'var(--navy)';
+  el.style.setProperty('--cat-color', col);
+  el.querySelectorAll('.cat-card-name').forEach(n => n.style.color = col);
+  document.getElementById('btn-next-1').disabled = false;
+}
+
+function nextStep(n) { goStep(n); }
+function goStep(n) {
+  currentStep = n;
+  if (n === 3) setupDetailsForCat();
+  updateStepUI(n);
+}
+
+function setupDetailsForCat() {
+  document.getElementById('details-smjestaj').style.display = 'none';
+  document.getElementById('details-plovila').style.display = 'none';
+  document.getElementById('details-vozila').style.display = 'none';
+  document.getElementById('details-generic').style.display = 'none';
+  const show = ['smjestaj','plovila','vozila'].includes(selectedCat)
+    ? 'details-' + selectedCat : 'details-generic';
+  document.getElementById(show).style.display = '';
+  const subs = {
+    smjestaj:'Tip smještaja, kapacitet i sadržaji.',
+    plovila:'Tip plovila, specifikacije i oprema.',
+    vozila:'Tip vozila, marka, model i oprema.',
+    zabava:'Oprema za zabavu i tehničke specifikacije.',
+    sport:'Sportska oprema i uvjeti najma.',
+    usluge:'Opis usluge i uvjeti pružanja.'
+  };
+  document.getElementById('step3-sub').textContent = subs[selectedCat] || 'Specifična polja za tvoju kategoriju.';
+  document.getElementById('rv-cat').textContent = catNames[selectedCat] || 'Smještaj';
+  document.getElementById('rv-cat2').textContent = catNames[selectedCat] || 'Smještaj';
+}
+
+function validateStep2() {
+  const title = document.getElementById('field-title').value.trim();
+  const desc = document.getElementById('field-desc').value.trim();
+  const region = document.getElementById('field-region').value;
+  const city = document.getElementById('field-city').value.trim();
+  let ok = true;
+  [['field-title', title], ['field-desc', desc], ['field-region', region], ['field-city', city]].forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (!val) { el.classList.add('error'); ok = false; }
+    else el.classList.remove('error');
+  });
+  if (!ok) { showFieldErrors(); return; }
+  // Update review
+  document.getElementById('rv-title').textContent = title;
+  document.getElementById('rv-t2').textContent = title.slice(0,30) + (title.length > 30 ? '…' : '');
+  document.getElementById('rv-loc').textContent = '📍 ' + city + (region ? ', ' + document.querySelector('#field-region option:checked').textContent : '');
+  document.getElementById('rv-loc2').textContent = city;
+  goStep(3);
+}
+
+function showFieldErrors() {
+  const firstErr = document.querySelector('.form-input.error, .form-select.error');
+  if (firstErr) firstErr.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function updateChar(el, countId, max) {
+  document.getElementById(countId).textContent = el.value.length;
+}
+
+function filterCities() {
+  document.getElementById('field-city').value = '';
+  document.getElementById('locDropdown').innerHTML = '';
+  document.getElementById('locWrap').classList.remove('open');
+}
+
+function showLocSuggestions(val) {
+  const region = document.getElementById('field-region').value;
+  const cities = region ? citiesByRegion[region] || [] : Object.values(citiesByRegion).flat();
+  const filtered = cities.filter(c => c.toLowerCase().startsWith(val.toLowerCase()) || (val.length === 0));
+  const dd = document.getElementById('locDropdown');
+  const wrap = document.getElementById('locWrap');
+  if (!filtered.length || !val && !region) { wrap.classList.remove('open'); return; }
+  dd.innerHTML = filtered.slice(0, 7).map(c => `<div class="loc-opt" onclick="pickCity('${c}')"><span class="loc-icon">📍</span><div><div class="loc-name">${c}</div><div class="loc-reg">${region ? document.querySelector('#field-region option[value='+region+']')?.textContent : ''}</div></div></div>`).join('');
+  wrap.classList.add('open');
+}
+
+function pickCity(name) {
+  document.getElementById('field-city').value = name;
+  document.getElementById('locWrap').classList.remove('open');
+}
+
+function addTag(e) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  const val = e.target.value.trim().replace(/,$/, '');
+  if (!val || tags.length >= 8 || tags.includes(val)) { e.target.value = ''; return; }
+  tags.push(val);
+  const wrap = document.getElementById('tagWrap');
+  const pill = document.createElement('div');
+  pill.className = 'tag-pill';
+  pill.innerHTML = `${val} <button onclick="removeTag(this,'${val}')">×</button>`;
+  wrap.insertBefore(pill, document.getElementById('tagField'));
+  e.target.value = '';
+}
+
+function removeTag(btn, val) {
+  const idx = tags.indexOf(val);
+  if (idx > -1) tags.splice(idx, 1);
+  btn.parentElement.remove();
+}
+
+function specToggle(el, single, group) {
+  if (single) el.closest('.spec-grid, .form-section').querySelectorAll('.spec-card').forEach(c => c.classList.remove('selected'));
+  el.classList.toggle('selected');
+}
+
+function handleFiles(files) {
+  const thumbs = document.getElementById('photoThumbs');
+  const addBtn = thumbs.querySelector('.photo-thumb-add');
+  Array.from(files).slice(0, 5).forEach(f => {
+    const url = URL.createObjectURL(f);
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `<img src="${url}" alt=""><button class="photo-thumb-del" onclick="removePhoto(this.parentElement)">✕</button>`;
+    thumbs.insertBefore(div, addBtn);
+  });
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+}
+
+function removePhoto(el) { el.remove(); }
+
+function selectPriceTab(el, type) {
+  document.querySelectorAll('.price-tab').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  const labels = {noc:'po noći', sat:'po satu', fiksno:'(fiksna cijena)'};
+  const period = {noc:'/ noć', sat:'/ sat', fiksno:''};
+  document.getElementById('price-unit-label').textContent = labels[type];
+  document.getElementById('price-period-label').textContent = period[type];
+}
+
+function publishListing() {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('wizardProgress').style.display = 'none';
+  document.getElementById('successScreen').style.display = 'block';
+  document.getElementById('successScreen').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function saveDraft() {
+  const btn = document.querySelector('.nav-save-draft');
+  btn.textContent = '✓ Skica spremljena';
+  btn.style.color = '#2a8a50';
+  btn.style.borderColor = '#2a8a50';
+  setTimeout(() => { btn.textContent = 'Spremi skicu'; btn.style.color = ''; btn.style.borderColor = ''; }, 2200);
+}
+
+// Init
+feather.replace();
+updateStepUI(1);
+// Pre-select smjestaj as default selection for demo
+document.querySelector('[data-cat="smjestaj"]').click();
+</script>
+</body>
+</html>
